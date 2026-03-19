@@ -1,0 +1,897 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>MARKETAI — Agency Intelligence</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,400&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --accent: #00FFB2;
+    --accent2: #00A8FF;
+    --dark: #080C18;
+    --card: #0F1622;
+    --card2: #141E2E;
+    --border: #1A2840;
+    --text: #E2E8F0;
+    --muted: #64748B;
+    --dim: #334155;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--dark);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+  ::selection { background: rgba(0,255,178,0.2); }
+  ::-webkit-scrollbar { width: 5px; }
+  ::-webkit-scrollbar-track { background: var(--dark); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+  /* ── TYPOGRAPHY ── */
+  .font-syne { font-family: 'Syne', sans-serif; }
+
+  /* ── HEADER ── */
+  #header {
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(8,12,24,0.85);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+    padding: 16px 40px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .logo { display: flex; align-items: center; gap: 14px; }
+  .logo-icon {
+    width: 38px; height: 38px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .logo-name { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 17px; letter-spacing: 1px; }
+  .logo-sub { font-size: 10px; color: var(--dim); letter-spacing: 2px; text-transform: uppercase; }
+  #export-btn {
+    display: none; align-items: center; gap: 8px;
+    background: var(--accent); color: var(--dark);
+    border: none; border-radius: 8px;
+    padding: 10px 20px;
+    font-family: 'Syne', sans-serif; font-weight: 700; font-size: 13px;
+    letter-spacing: 0.5px; cursor: pointer;
+    transition: transform .15s, box-shadow .15s;
+  }
+  #export-btn:hover { transform: translateY(-1px); box-shadow: 0 6px 24px rgba(0,255,178,0.25); }
+
+  /* ── HERO ── */
+  #hero {
+    max-width: 780px; margin: 0 auto;
+    padding: 80px 24px 60px;
+    text-align: center;
+  }
+  .badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: rgba(0,255,178,0.07);
+    border: 1px solid rgba(0,255,178,0.2);
+    padding: 5px 16px; border-radius: 20px;
+    margin-bottom: 28px;
+    font-family: 'Syne', sans-serif; font-size: 11px;
+    color: var(--accent); letter-spacing: 2px; text-transform: uppercase;
+  }
+  .badge-dot { width: 6px; height: 6px; background: var(--accent); border-radius: 50%; animation: blink 2s infinite; }
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.3} }
+  h1 {
+    font-family: 'Syne', sans-serif; font-weight: 800;
+    font-size: clamp(36px, 5vw, 54px); line-height: 1.08;
+    margin-bottom: 20px;
+  }
+  h1 .grad {
+    background: linear-gradient(90deg, var(--accent) 0%, var(--accent2) 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .hero-sub { color: var(--muted); font-size: 16px; line-height: 1.75; margin-bottom: 48px; }
+
+  /* ── INPUT CARD ── */
+  .input-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 18px; padding: 32px;
+    margin-bottom: 48px;
+    box-shadow: 0 24px 64px rgba(0,0,0,0.4);
+  }
+  .field { margin-bottom: 18px; }
+  .field label {
+    display: block; font-family: 'Syne', sans-serif;
+    font-size: 11px; color: var(--muted);
+    text-transform: uppercase; letter-spacing: 1.5px;
+    margin-bottom: 8px; text-align: left;
+  }
+  .field input {
+    width: 100%;
+    background: var(--dark); border: 1px solid var(--border);
+    border-radius: 10px; padding: 14px 16px;
+    color: var(--text); font-size: 15px; font-family: 'DM Sans', sans-serif;
+    transition: border-color .2s, box-shadow .2s;
+    outline: none;
+  }
+  .field input:focus { border-color: rgba(0,255,178,0.4); box-shadow: 0 0 0 3px rgba(0,255,178,0.08); }
+  .field input::placeholder { color: var(--dim); }
+  #error-msg { color: #F87171; font-size: 13px; margin-bottom: 14px; display: none; }
+  #run-btn {
+    width: 100%;
+    background: linear-gradient(135deg, var(--accent), #00C8A8);
+    color: var(--dark); border: none; border-radius: 10px;
+    padding: 16px; font-family: 'Syne', sans-serif;
+    font-weight: 800; font-size: 15px; letter-spacing: 0.5px;
+    cursor: pointer; transition: transform .15s, box-shadow .2s;
+  }
+  #run-btn:hover { transform: translateY(-2px); box-shadow: 0 12px 32px rgba(0,255,178,0.2); }
+  #run-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+  /* ── FEATURE PILLS ── */
+  .features { display: flex; justify-content: center; gap: 32px; flex-wrap: wrap; }
+  .feat { text-align: center; }
+  .feat-icon { font-size: 26px; margin-bottom: 6px; }
+  .feat-label { font-family: 'Syne', sans-serif; font-size: 11px; color: var(--dim); letter-spacing: 0.5px; }
+
+  /* ── LOADER ── */
+  #loader {
+    display: none; flex-direction: column;
+    align-items: center; justify-content: center;
+    min-height: 50vh; gap: 28px;
+  }
+  .spinner-wrap { position: relative; width: 72px; height: 72px; }
+  .spinner-track {
+    position: absolute; inset: 0; border-radius: 50%;
+    border: 3px solid var(--border);
+  }
+  .spinner {
+    position: absolute; inset: 0; border-radius: 50%;
+    border: 3px solid transparent;
+    border-top-color: var(--accent);
+    animation: spin 1s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .spinner-dot {
+    position: absolute; inset: 0; border-radius: 50%;
+    border: 3px solid transparent;
+    border-right-color: rgba(0,168,255,0.4);
+    animation: spin 1.6s linear infinite reverse;
+  }
+  .loader-title { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 18px; }
+  .loader-step { color: var(--muted); font-size: 14px; animation: pulse 2s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+  .loader-steps { display: flex; flex-direction: column; gap: 8px; }
+  .step-item {
+    display: flex; align-items: center; gap: 10px;
+    font-size: 13px; color: var(--dim); transition: color .3s;
+  }
+  .step-item.active { color: var(--accent); }
+  .step-item.done { color: #64748B; }
+  .step-check { width: 18px; height: 18px; border-radius: 50%; border: 1.5px solid var(--border); display: flex; align-items: center; justify-content: center; flex-shrink: 0; transition: all .3s; }
+  .step-item.active .step-check { border-color: var(--accent); background: rgba(0,255,178,0.1); }
+  .step-item.done .step-check { border-color: #334155; background: #1A2840; }
+
+  /* ── REPORT ── */
+  #report { display: none; max-width: 1120px; margin: 0 auto; padding: 40px 24px 80px; }
+  .report-header {
+    display: flex; align-items: flex-start; justify-content: space-between;
+    margin-bottom: 36px; flex-wrap: wrap; gap: 16px;
+  }
+  .report-url { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 22px; color: var(--accent); }
+  .report-meta { font-size: 12px; color: var(--muted); margin-top: 4px; }
+  #new-btn {
+    background: transparent; border: 1px solid var(--border);
+    color: var(--muted); border-radius: 8px; padding: 9px 18px;
+    font-family: 'Syne', sans-serif; font-size: 13px; cursor: pointer;
+    transition: border-color .2s, color .2s;
+  }
+  #new-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* ── TABS ── */
+  .tabs {
+    display: flex; gap: 4px; background: var(--card);
+    border: 1px solid var(--border); border-radius: 12px;
+    padding: 6px; width: fit-content; margin-bottom: 32px;
+  }
+  .tab {
+    padding: 9px 22px; border-radius: 8px; border: none;
+    font-family: 'Syne', sans-serif; font-weight: 600;
+    font-size: 13px; letter-spacing: 0.3px;
+    cursor: pointer; transition: all .2s;
+    background: transparent; color: var(--muted);
+  }
+  .tab.active { background: var(--accent); color: var(--dark); }
+
+  /* ── TAB PANELS ── */
+  .panel { display: none; animation: fadeUp .5s ease; }
+  .panel.active { display: block; }
+  @keyframes fadeUp { from{opacity:0;transform:translateY(12px)} to{opacity:1;transform:translateY(0)} }
+
+  /* ── CARDS ── */
+  .card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 16px; padding: 28px; margin-bottom: 20px;
+  }
+  .card-title {
+    font-family: 'Syne', sans-serif; font-weight: 700;
+    font-size: 15px; margin-bottom: 18px;
+  }
+  .card.accent-border { border-color: rgba(0,255,178,0.2); }
+
+  /* ── SCORE OVERVIEW ── */
+  .score-grid { display: grid; grid-template-columns: auto 1fr; gap: 36px; align-items: center; }
+  @media(max-width:600px){ .score-grid { grid-template-columns: 1fr; } }
+  .score-ring-wrap { text-align: center; }
+  .ring-label { font-size: 11px; color: var(--muted); font-family: 'Syne', sans-serif; letter-spacing: 0.5px; margin-top: 8px; }
+
+  /* SVG Ring */
+  .ring-svg { transform: rotate(-90deg); }
+  .ring-track { fill: none; stroke: var(--border); stroke-width: 5; }
+  .ring-fill { fill: none; stroke-width: 5; stroke-linecap: round; transition: stroke-dasharray 1.2s cubic-bezier(.4,0,.2,1); }
+  .ring-text { font-family: 'Syne', sans-serif; font-weight: 800; }
+
+  /* ── BARS ── */
+  .bar-item { margin-bottom: 14px; }
+  .bar-header { display: flex; justify-content: space-between; margin-bottom: 5px; }
+  .bar-label { font-size: 12px; color: var(--muted); }
+  .bar-val { font-size: 12px; font-weight: 700; font-family: 'Syne', sans-serif; }
+  .bar-track { background: var(--border); border-radius: 4px; height: 7px; }
+  .bar-fill { height: 7px; border-radius: 4px; transition: width 1.2s cubic-bezier(.4,0,.2,1); }
+
+  /* ── SUMMARY ── */
+  .summary-text { color: #94A3B8; line-height: 1.85; font-size: 14px; }
+
+  /* ── STRENGTHS ── */
+  .strengths-wrap { display: flex; flex-wrap: wrap; gap: 10px; }
+  .strength-pill {
+    background: rgba(0,255,178,0.07);
+    border: 1px solid rgba(0,255,178,0.2);
+    border-radius: 8px; padding: 8px 14px;
+    font-size: 13px; color: var(--accent);
+  }
+
+  /* ── ISSUES TABLE ── */
+  .issues-table { width: 100%; border-collapse: collapse; }
+  .issues-table th {
+    padding: 13px 18px; text-align: left;
+    font-family: 'Syne', sans-serif; font-size: 10px;
+    letter-spacing: 1.5px; text-transform: uppercase; color: var(--muted);
+    border-bottom: 1px solid var(--border);
+  }
+  .issues-table td {
+    padding: 15px 18px; font-size: 13px;
+    border-bottom: 1px solid rgba(26,40,64,0.5);
+    vertical-align: top; line-height: 1.6;
+  }
+  .issues-table tr:last-child td { border-bottom: none; }
+  .severity {
+    padding: 3px 11px; border-radius: 20px;
+    font-size: 11px; font-family: 'Syne', sans-serif; font-weight: 700;
+    white-space: nowrap;
+  }
+  .sev-high { background: rgba(127,29,29,0.6); color: #FCA5A5; border: 1px solid rgba(252,165,165,0.2); }
+  .sev-med  { background: rgba(120,53,15,0.6); color: #FDE68A; border: 1px solid rgba(253,230,138,0.2); }
+  .sev-low  { background: rgba(20,83,45,0.6);  color: #86EFAC; border: 1px solid rgba(134,239,172,0.2); }
+  .rec-text { color: var(--muted); }
+
+  /* ── COMPETITORS ── */
+  .comp-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 16px; padding: 26px; margin-bottom: 16px;
+    transition: border-color .2s;
+  }
+  .comp-card:hover { border-color: rgba(0,255,178,0.2); }
+  .comp-name { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 19px; margin-bottom: 20px; }
+  .comp-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; }
+  @media(max-width:700px){ .comp-grid { grid-template-columns: 1fr; } }
+  .comp-col-label {
+    font-size: 11px; font-family: 'Syne', sans-serif;
+    letter-spacing: 1px; text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+  .comp-col-text { font-size: 13px; color: #94A3B8; line-height: 1.75; }
+
+  /* ── STRATEGY ── */
+  .month-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 18px; margin-bottom: 20px; }
+  @media(max-width:700px){ .month-grid { grid-template-columns: 1fr; } }
+  .month-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 14px; padding: 22px;
+  }
+  .month-tag {
+    font-size: 10px; font-family: 'Syne', sans-serif;
+    letter-spacing: 2px; text-transform: uppercase;
+    color: var(--accent); margin-bottom: 12px;
+  }
+  .month-title { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 15px; margin-bottom: 14px; }
+  .action-item { display: flex; gap: 8px; margin-bottom: 9px; font-size: 13px; color: #94A3B8; }
+  .action-arrow { color: var(--accent); flex-shrink: 0; }
+
+  .quick-card {
+    background: var(--card);
+    border: 1px solid rgba(0,255,178,0.2);
+    border-radius: 14px; padding: 26px;
+  }
+  .quick-title { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 16px; margin-bottom: 20px; }
+  .quick-title span { font-size: 13px; color: var(--accent); font-weight: 600; }
+  .quick-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  @media(max-width:600px){ .quick-grid { grid-template-columns: 1fr; } }
+  .quick-item { display: flex; gap: 10px; font-size: 13px; color: #94A3B8; align-items: flex-start; }
+  .quick-star { color: var(--accent); font-size: 15px; line-height: 1.4; flex-shrink: 0; }
+
+  /* ── PDF STYLES ── */
+  @media print {
+    body { background: #0A0E1A !important; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+    #header, .tabs, #new-btn, #export-btn, #hero, #loader { display: none !important; }
+    #report { display: block !important; padding: 0 !important; max-width: 100% !important; }
+    .panel { display: block !important; }
+    .report-header { margin-bottom: 20px; }
+    .card, .comp-card, .month-card, .quick-card { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header id="header">
+  <div class="logo">
+    <div class="logo-icon">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#080C18" stroke-width="2.5">
+        <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/>
+      </svg>
+    </div>
+    <div>
+      <div class="logo-name font-syne">MARKETAI</div>
+      <div class="logo-sub">Agency Intelligence</div>
+    </div>
+  </div>
+  <button id="export-btn" onclick="exportPDF()">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+      <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+      <polyline points="14 2 14 8 20 8"/>
+      <line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/>
+    </svg>
+    Export PDF
+  </button>
+</header>
+
+<!-- HERO / INPUT -->
+<section id="hero">
+  <div class="badge"><span class="badge-dot"></span>AI-Powered · No Install Required</div>
+  <h1>Full Marketing Audit<br><span class="grad">in 60 Seconds</span></h1>
+  <p class="hero-sub">Enter any website URL to get a complete marketing audit, competitor<br>analysis &amp; 90-day growth strategy — then export a professional PDF.</p>
+
+  <div class="input-card">
+    <div class="field">
+      <label>Website URL</label>
+      <input id="url-input" type="url" placeholder="https://example.com" onkeydown="if(event.key==='Enter')runAnalysis()"/>
+    </div>
+    <div class="field">
+      <label>Industry <span style="color:var(--dim);font-size:10px">(optional)</span></label>
+      <input id="industry-input" type="text" placeholder="e.g. SaaS, E-commerce, Healthcare…" onkeydown="if(event.key==='Enter')runAnalysis()"/>
+    </div>
+    <p id="error-msg"></p>
+    <button id="run-btn" onclick="runAnalysis()">Run Full Analysis →</button>
+  </div>
+
+  <div class="features">
+    <div class="feat"><div class="feat-icon">🔍</div><div class="feat-label">Website Audit</div></div>
+    <div class="feat"><div class="feat-icon">⚔️</div><div class="feat-label">Competitor Intel</div></div>
+    <div class="feat"><div class="feat-icon">📈</div><div class="feat-label">Growth Strategy</div></div>
+    <div class="feat"><div class="feat-icon">📄</div><div class="feat-label">PDF Export</div></div>
+  </div>
+</section>
+
+<!-- LOADER -->
+<div id="loader">
+  <div class="spinner-wrap">
+    <div class="spinner-track"></div>
+    <div class="spinner"></div>
+    <div class="spinner-dot"></div>
+  </div>
+  <div style="text-align:center">
+    <div class="loader-title">Analyzing…</div>
+    <div class="loader-step" id="step-text">Initializing AI agents</div>
+  </div>
+  <div class="loader-steps">
+    <div class="step-item" id="step-1">
+      <div class="step-check" id="check-1"></div>
+      <span>Website audit &amp; scoring</span>
+    </div>
+    <div class="step-item" id="step-2">
+      <div class="step-check" id="check-2"></div>
+      <span>Competitor analysis</span>
+    </div>
+    <div class="step-item" id="step-3">
+      <div class="step-check" id="check-3"></div>
+      <span>90-day growth strategy</span>
+    </div>
+  </div>
+</div>
+
+<!-- REPORT -->
+<div id="report">
+  <div class="report-header">
+    <div>
+      <div style="font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:1.5px;font-family:'Syne',sans-serif;margin-bottom:4px">Analysis Complete</div>
+      <div class="report-url" id="report-url"></div>
+      <div class="report-meta" id="report-date"></div>
+    </div>
+    <button id="new-btn" onclick="resetApp()">← New Analysis</button>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('audit',this)">Website Audit</button>
+    <button class="tab" onclick="switchTab('competitors',this)">Competitors</button>
+    <button class="tab" onclick="switchTab('strategy',this)">90-Day Strategy</button>
+  </div>
+
+  <!-- AUDIT PANEL -->
+  <div id="panel-audit" class="panel active">
+    <!-- Score Overview -->
+    <div class="card">
+      <div class="score-grid">
+        <div class="score-ring-wrap">
+          <svg class="ring-svg" width="110" height="110" viewBox="0 0 110 110">
+            <circle class="ring-track" cx="55" cy="55" r="48"/>
+            <circle class="ring-fill" id="ring-fill" cx="55" cy="55" r="48"
+              stroke-dasharray="0 301.6" stroke="#00FFB2"/>
+            <text class="ring-text" id="ring-val"
+              x="55" y="55" text-anchor="middle" dominant-baseline="middle"
+              transform="rotate(90,55,55)"
+              style="font-size:24px;fill:#00FFB2">0</text>
+          </svg>
+          <div class="ring-label">Overall Score</div>
+        </div>
+        <div id="bars-wrap"></div>
+      </div>
+    </div>
+
+    <!-- Summary -->
+    <div class="card">
+      <div class="card-title">Executive Summary</div>
+      <p class="summary-text" id="summary-text"></p>
+    </div>
+
+    <!-- Strengths -->
+    <div class="card accent-border">
+      <div class="card-title" style="color:var(--accent)">✦ &nbsp;Strengths</div>
+      <div class="strengths-wrap" id="strengths-wrap"></div>
+    </div>
+
+    <!-- Issues -->
+    <div class="card" style="padding:0;overflow:hidden">
+      <div style="padding:22px 28px;border-bottom:1px solid var(--border)">
+        <div class="card-title" style="margin-bottom:0">Issues &amp; Recommendations</div>
+      </div>
+      <div style="overflow-x:auto">
+        <table class="issues-table">
+          <thead>
+            <tr>
+              <th>Issue</th>
+              <th>Severity</th>
+              <th>Recommendation</th>
+            </tr>
+          </thead>
+          <tbody id="issues-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- COMPETITORS PANEL -->
+  <div id="panel-competitors" class="panel">
+    <div class="card">
+      <div class="card-title">Competitive Landscape</div>
+      <p class="summary-text" id="comp-overview"></p>
+    </div>
+    <div id="comp-list"></div>
+  </div>
+
+  <!-- STRATEGY PANEL -->
+  <div id="panel-strategy" class="panel">
+    <div class="month-grid" id="month-grid"></div>
+    <div class="quick-card">
+      <div class="quick-title">⚡ Quick Wins <span>— Start Today</span></div>
+      <div class="quick-grid" id="quick-grid"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── State ──────────────────────────────────────────────────────────────────
+let reportData = null;
+let currentUrl = '';
+
+// ── Claude API ─────────────────────────────────────────────────────────────
+async function callClaude(prompt, system) {
+  const res = await fetch('https://api.anthropic.com/v1/messages', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      model: 'claude-sonnet-4-20250514',
+      max_tokens: 1000,
+      system,
+      messages: [{ role: 'user', content: prompt }]
+    })
+  });
+  const data = await res.json();
+  if (data.error) throw new Error(data.error.message);
+  return data.content?.map(b => b.text || '').join('') || '';
+}
+
+function parseJSON(raw) {
+  try { return JSON.parse(raw.replace(/```json|```/g, '').trim()); }
+  catch { return null; }
+}
+
+// ── UI helpers ─────────────────────────────────────────────────────────────
+function show(id) { document.getElementById(id).style.display = 'flex'; }
+function hide(id) { document.getElementById(id).style.display = 'none'; }
+function showBlock(id) { document.getElementById(id).style.display = 'block'; }
+function el(id) { return document.getElementById(id); }
+
+function setStep(idx, text) {
+  el('step-text').textContent = text;
+  for (let i = 1; i <= 3; i++) {
+    const item = el('step-' + i);
+    item.className = 'step-item' + (i === idx ? ' active' : i < idx ? ' done' : '');
+    const check = el('check-' + i);
+    check.innerHTML = i < idx ? '✓' : '';
+  }
+}
+
+function scoreColor(s) {
+  return s >= 75 ? '#00FFB2' : s >= 50 ? '#FACC15' : '#F87171';
+}
+
+function sevClass(s) {
+  return s === 'High' ? 'sev-high' : s === 'Medium' ? 'sev-med' : 'sev-low';
+}
+
+// ── Main analysis ─────────────────────────────────────────────────────────
+async function runAnalysis() {
+  const url = el('url-input').value.trim();
+  const industry = el('industry-input').value.trim();
+  const errEl = el('error-msg');
+  if (!url) { errEl.textContent = 'Please enter a website URL.'; errEl.style.display = 'block'; return; }
+  errEl.style.display = 'none';
+
+  currentUrl = url;
+  el('run-btn').disabled = true;
+  hideHero(); show('loader');
+
+  const SYS = 'You are an expert marketing analyst. Respond ONLY with valid JSON, no markdown, no extra text.';
+  const tag = industry ? ` in the ${industry} industry` : '';
+
+  try {
+    // Step 1 — Audit
+    setStep(1, 'Running website audit…');
+    const auditRaw = await callClaude(
+      `Analyze the website: ${url}${tag}.
+Return ONLY this JSON (use realistic values, no placeholders):
+{
+  "overallScore": <0-100>,
+  "scores": { "seo": <0-100>, "performance": <0-100>, "content": <0-100>, "ux": <0-100> },
+  "summary": "<2-3 sentence executive summary>",
+  "issues": [
+    { "issue": "<specific issue>", "severity": "High|Medium|Low", "recommendation": "<concrete fix>" }
+  ],
+  "strengths": ["<strength 1>","<strength 2>","<strength 3>"]
+}
+Include 6-8 issues covering SEO, performance, content, and UX.`, SYS);
+    const audit = parseJSON(auditRaw);
+    if (!audit) throw new Error('Audit parsing failed');
+
+    // Step 2 — Competitors
+    setStep(2, 'Identifying competitors…');
+    const compRaw = await callClaude(
+      `For website: ${url}${tag}, identify 4 realistic competitors.
+Return ONLY this JSON:
+{
+  "overview": "<2 sentence landscape summary>",
+  "list": [
+    { "name": "<competitor>", "strengths": "<key strengths>", "weaknesses": "<key weaknesses>", "opportunity": "<how to outperform>" }
+  ]
+}`, SYS);
+    const competitors = parseJSON(compRaw);
+    if (!competitors) throw new Error('Competitor parsing failed');
+
+    // Step 3 — Strategy
+    setStep(3, 'Building 90-day strategy…');
+    const stratRaw = await callClaude(
+      `Create a 90-day marketing growth strategy for: ${url}${tag}.
+Return ONLY this JSON:
+{
+  "month1": { "title": "<focus>", "actions": ["<action>","<action>","<action>","<action>"] },
+  "month2": { "title": "<focus>", "actions": ["<action>","<action>","<action>","<action>"] },
+  "month3": { "title": "<focus>", "actions": ["<action>","<action>","<action>","<action>"] },
+  "quickWins": ["<win>","<win>","<win>","<win>","<win>","<win>"]
+}`, SYS);
+    const strategy = parseJSON(stratRaw);
+    if (!strategy) throw new Error('Strategy parsing failed');
+
+    reportData = { audit, competitors, strategy };
+    renderReport(url);
+
+  } catch(e) {
+    hide('loader');
+    showHero();
+    errEl.textContent = 'Analysis failed: ' + e.message;
+    errEl.style.display = 'block';
+    el('run-btn').disabled = false;
+  }
+}
+
+// ── Render ────────────────────────────────────────────────────────────────
+function renderReport(url) {
+  const { audit, competitors, strategy } = reportData;
+
+  // Header
+  el('report-url').textContent = url;
+  el('report-date').textContent = 'Generated ' + new Date().toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'});
+
+  // Score ring
+  const circ = 2 * Math.PI * 48;
+  const fill = (audit.overallScore / 100) * circ;
+  const ring = el('ring-fill');
+  ring.style.stroke = scoreColor(audit.overallScore);
+  setTimeout(() => { ring.setAttribute('stroke-dasharray', `${fill} ${circ}`); }, 100);
+  const ringVal = el('ring-val');
+  ringVal.textContent = audit.overallScore;
+  ringVal.style.fill = scoreColor(audit.overallScore);
+
+  // Bars
+  const bars = el('bars-wrap');
+  bars.innerHTML = '';
+  [['SEO', audit.scores.seo], ['Performance', audit.scores.performance],
+   ['Content Quality', audit.scores.content], ['UX / Conversion', audit.scores.ux]].forEach(([label, val]) => {
+    const color = scoreColor(val);
+    bars.innerHTML += `
+      <div class="bar-item">
+        <div class="bar-header">
+          <span class="bar-label">${label}</span>
+          <span class="bar-val" style="color:${color}">${val}</span>
+        </div>
+        <div class="bar-track">
+          <div class="bar-fill" style="width:0%;background:${color}" data-w="${val}%"></div>
+        </div>
+      </div>`;
+  });
+  setTimeout(() => {
+    bars.querySelectorAll('.bar-fill').forEach(b => b.style.width = b.dataset.w);
+  }, 150);
+
+  // Summary & strengths
+  el('summary-text').textContent = audit.summary;
+  el('strengths-wrap').innerHTML = audit.strengths.map(s => `<div class="strength-pill">${s}</div>`).join('');
+
+  // Issues
+  el('issues-body').innerHTML = audit.issues.map(i => `
+    <tr>
+      <td style="color:var(--text);font-weight:500">${i.issue}</td>
+      <td><span class="severity ${sevClass(i.severity)}">${i.severity}</span></td>
+      <td class="rec-text">${i.recommendation}</td>
+    </tr>`).join('');
+
+  // Competitors
+  el('comp-overview').textContent = competitors.overview;
+  el('comp-list').innerHTML = competitors.list.map(c => `
+    <div class="comp-card">
+      <div class="comp-name">${c.name}</div>
+      <div class="comp-grid">
+        <div>
+          <div class="comp-col-label" style="color:#86EFAC">💪 Strengths</div>
+          <div class="comp-col-text">${c.strengths}</div>
+        </div>
+        <div>
+          <div class="comp-col-label" style="color:#FCA5A5">⚠️ Weaknesses</div>
+          <div class="comp-col-text">${c.weaknesses}</div>
+        </div>
+        <div>
+          <div class="comp-col-label" style="color:var(--accent)">🎯 Your Opportunity</div>
+          <div class="comp-col-text">${c.opportunity}</div>
+        </div>
+      </div>
+    </div>`).join('');
+
+  // Strategy months
+  el('month-grid').innerHTML = ['month1','month2','month3'].map((m,i) => `
+    <div class="month-card">
+      <div class="month-tag">Month ${i+1}</div>
+      <div class="month-title">${strategy[m].title}</div>
+      ${strategy[m].actions.map(a => `<div class="action-item"><span class="action-arrow">→</span>${a}</div>`).join('')}
+    </div>`).join('');
+
+  // Quick wins
+  el('quick-grid').innerHTML = strategy.quickWins.map(w =>
+    `<div class="quick-item"><span class="quick-star">✦</span>${w}</div>`).join('');
+
+  // Show report
+  hide('loader');
+  showBlock('report');
+  el('export-btn').style.display = 'flex';
+  window.scrollTo(0, 0);
+}
+
+// ── Tab switching ─────────────────────────────────────────────────────────
+function switchTab(name, btn) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  btn.classList.add('active');
+  el('panel-' + name).classList.add('active');
+}
+
+// ── Reset ─────────────────────────────────────────────────────────────────
+function resetApp() {
+  hide('report');
+  el('export-btn').style.display = 'none';
+  showHero();
+  el('url-input').value = '';
+  el('industry-input').value = '';
+  el('run-btn').disabled = false;
+  reportData = null;
+  // reset tabs
+  document.querySelectorAll('.tab').forEach((t,i) => t.classList.toggle('active', i===0));
+  document.querySelectorAll('.panel').forEach((p,i) => p.classList.toggle('active', i===0));
+}
+
+function hideHero() { el('hero').style.display = 'none'; }
+function showHero()  { el('hero').style.display = 'block'; }
+
+// ── PDF Export ────────────────────────────────────────────────────────────
+function exportPDF() {
+  if (!reportData) return;
+  const { audit, competitors, strategy } = reportData;
+  const sc = scoreColor;
+  const circ = 2 * Math.PI * 48;
+
+  const barHTML = (label, val) => {
+    const c = sc(val);
+    return `<div style="margin-bottom:12px">
+      <div style="display:flex;justify-content:space-between;margin-bottom:5px">
+        <span style="font-size:12px;color:#94A3B8">${label}</span>
+        <span style="font-size:12px;font-weight:700;color:${c};font-family:Syne,sans-serif">${val}</span>
+      </div>
+      <div style="background:#1A2840;border-radius:4px;height:7px">
+        <div style="width:${val}%;background:${c};height:7px;border-radius:4px"></div>
+      </div></div>`;
+  };
+
+  const sevStyle = s => s==='High'?'background:rgba(127,29,29,.6);color:#FCA5A5;border:1px solid rgba(252,165,165,.2)':
+                        s==='Medium'?'background:rgba(120,53,15,.6);color:#FDE68A;border:1px solid rgba(253,230,138,.2)':
+                        'background:rgba(20,83,45,.6);color:#86EFAC;border:1px solid rgba(134,239,172,.2)';
+
+  const w = window.open('','_blank');
+  w.document.write(`<!DOCTYPE html><html><head>
+<title>Marketing Report — ${currentUrl}</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:#080C18;color:#E2E8F0;font-family:'DM Sans',sans-serif;font-size:14px}
+  h1,h2,h3{font-family:'Syne',sans-serif}
+  @media print{body{print-color-adjust:exact;-webkit-print-color-adjust:exact}.pb{page-break-before:always}}
+</style></head><body>
+
+<!-- COVER -->
+<div style="min-height:100vh;background:linear-gradient(135deg,#080C18 0%,#0F1C2E 60%,#080C18 100%);display:flex;flex-direction:column;justify-content:center;padding:80px 64px;position:relative;overflow:hidden">
+  <div style="position:absolute;top:-80px;right:-80px;width:380px;height:380px;background:radial-gradient(circle,rgba(0,255,178,.07) 0%,transparent 70%);border-radius:50%"></div>
+  <div style="position:absolute;bottom:-60px;left:-60px;width:280px;height:280px;background:radial-gradient(circle,rgba(0,168,255,.05) 0%,transparent 70%);border-radius:50%"></div>
+  <div style="position:relative;z-index:1">
+    <div style="display:inline-block;background:rgba(0,255,178,.08);border:1px solid rgba(0,255,178,.25);padding:5px 16px;border-radius:20px;margin-bottom:32px">
+      <span style="color:#00FFB2;font-size:11px;letter-spacing:2px;text-transform:uppercase;font-family:Syne,sans-serif">AI Marketing Intelligence</span>
+    </div>
+    <h1 style="font-size:52px;font-weight:800;line-height:1.08;margin-bottom:16px">
+      Marketing Audit<br>&amp; Competitor<br>Analysis
+    </h1>
+    <div style="width:56px;height:3px;background:#00FFB2;margin:24px 0"></div>
+    <p style="font-size:14px;color:#64748B;margin-bottom:6px">Website Analyzed</p>
+    <p style="font-size:20px;color:#00FFB2;font-family:Syne,sans-serif;font-weight:700">${currentUrl}</p>
+    <p style="margin-top:52px;color:#334155;font-size:12px">${new Date().toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'})}</p>
+  </div>
+</div>
+
+<!-- SCORES -->
+<div class="pb" style="padding:60px 64px;background:#080C18">
+  <h2 style="font-size:26px;font-weight:700;margin-bottom:6px">Overall Score</h2>
+  <div style="width:40px;height:3px;background:#00FFB2;margin-bottom:40px"></div>
+  <div style="display:flex;align-items:center;gap:48px;margin-bottom:48px">
+    <div style="text-align:center;flex-shrink:0">
+      <svg width="110" height="110" viewBox="0 0 110 110" style="transform:rotate(-90deg)">
+        <circle cx="55" cy="55" r="48" fill="none" stroke="#1A2840" stroke-width="5"/>
+        <circle cx="55" cy="55" r="48" fill="none" stroke="${sc(audit.overallScore)}" stroke-width="5"
+          stroke-linecap="round" stroke-dasharray="${(audit.overallScore/100)*circ} ${circ}"/>
+        <text x="55" y="55" text-anchor="middle" dominant-baseline="middle"
+          transform="rotate(90,55,55)"
+          style="font-size:24px;font-weight:800;fill:${sc(audit.overallScore)};font-family:Syne,sans-serif">${audit.overallScore}</text>
+      </svg>
+      <p style="font-size:11px;color:#64748B;font-family:Syne,sans-serif;letter-spacing:.5px;margin-top:8px">Overall Score</p>
+    </div>
+    <div style="flex:1">
+      ${barHTML('SEO', audit.scores.seo)}
+      ${barHTML('Performance', audit.scores.performance)}
+      ${barHTML('Content Quality', audit.scores.content)}
+      ${barHTML('UX / Conversion', audit.scores.ux)}
+    </div>
+  </div>
+  <h2 style="font-size:20px;font-weight:700;margin-bottom:6px">Executive Summary</h2>
+  <div style="width:40px;height:3px;background:#00FFB2;margin-bottom:18px"></div>
+  <p style="color:#94A3B8;line-height:1.85;font-size:14px">${audit.summary}</p>
+  <div style="margin-top:32px">
+    <h3 style="font-size:15px;font-weight:700;margin-bottom:14px;color:#00FFB2">✦ Strengths</h3>
+    <div style="display:flex;flex-wrap:wrap;gap:10px">
+      ${audit.strengths.map(s=>`<span style="background:rgba(0,255,178,.07);border:1px solid rgba(0,255,178,.2);border-radius:8px;padding:7px 14px;font-size:13px;color:#00FFB2">${s}</span>`).join('')}
+    </div>
+  </div>
+</div>
+
+<!-- ISSUES -->
+<div class="pb" style="padding:60px 64px;background:#080C18">
+  <h2 style="font-size:26px;font-weight:700;margin-bottom:6px">Issues &amp; Recommendations</h2>
+  <div style="width:40px;height:3px;background:#00FFB2;margin-bottom:36px"></div>
+  <table style="width:100%;border-collapse:collapse;background:#0F1622;border-radius:12px;overflow:hidden">
+    <thead><tr style="background:#1A2840">
+      <th style="padding:13px 18px;text-align:left;font-family:Syne,sans-serif;font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:#64748B">Issue</th>
+      <th style="padding:13px 18px;text-align:left;font-family:Syne,sans-serif;font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:#64748B">Severity</th>
+      <th style="padding:13px 18px;text-align:left;font-family:Syne,sans-serif;font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:#64748B">Recommendation</th>
+    </tr></thead>
+    <tbody>
+      ${audit.issues.map(i=>`<tr>
+        <td style="padding:13px 18px;color:#E2E8F0;font-weight:500;border-bottom:1px solid rgba(26,40,64,.5)">${i.issue}</td>
+        <td style="padding:13px 18px;border-bottom:1px solid rgba(26,40,64,.5)"><span style="padding:3px 11px;border-radius:20px;font-size:11px;font-family:Syne,sans-serif;font-weight:700;${sevStyle(i.severity)}">${i.severity}</span></td>
+        <td style="padding:13px 18px;color:#94A3B8;font-size:13px;border-bottom:1px solid rgba(26,40,64,.5)">${i.recommendation}</td>
+      </tr>`).join('')}
+    </tbody>
+  </table>
+</div>
+
+<!-- COMPETITORS -->
+<div class="pb" style="padding:60px 64px;background:#080C18">
+  <h2 style="font-size:26px;font-weight:700;margin-bottom:6px">Competitor Analysis</h2>
+  <div style="width:40px;height:3px;background:#00FFB2;margin-bottom:18px"></div>
+  <p style="color:#94A3B8;line-height:1.8;margin-bottom:36px">${competitors.overview}</p>
+  ${competitors.list.map(c=>`
+  <div style="background:#0F1622;border:1px solid #1A2840;border-radius:14px;padding:24px;margin-bottom:16px">
+    <div style="font-family:Syne,sans-serif;font-weight:800;font-size:18px;margin-bottom:18px">${c.name}</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:20px">
+      <div><div style="font-size:11px;font-family:Syne,sans-serif;letter-spacing:1px;text-transform:uppercase;color:#86EFAC;margin-bottom:8px">💪 Strengths</div><p style="font-size:13px;color:#94A3B8;line-height:1.7">${c.strengths}</p></div>
+      <div><div style="font-size:11px;font-family:Syne,sans-serif;letter-spacing:1px;text-transform:uppercase;color:#FCA5A5;margin-bottom:8px">⚠️ Weaknesses</div><p style="font-size:13px;color:#94A3B8;line-height:1.7">${c.weaknesses}</p></div>
+      <div><div style="font-size:11px;font-family:Syne,sans-serif;letter-spacing:1px;text-transform:uppercase;color:#00FFB2;margin-bottom:8px">🎯 Your Opportunity</div><p style="font-size:13px;color:#94A3B8;line-height:1.7">${c.opportunity}</p></div>
+    </div>
+  </div>`).join('')}
+</div>
+
+<!-- STRATEGY -->
+<div class="pb" style="padding:60px 64px;background:#080C18">
+  <h2 style="font-size:26px;font-weight:700;margin-bottom:6px">90-Day Growth Strategy</h2>
+  <div style="width:40px;height:3px;background:#00FFB2;margin-bottom:36px"></div>
+  <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:18px;margin-bottom:20px">
+    ${['month1','month2','month3'].map((m,i)=>`
+    <div style="background:#0F1622;border:1px solid #1A2840;border-radius:14px;padding:22px">
+      <div style="font-size:10px;font-family:Syne,sans-serif;letter-spacing:2px;text-transform:uppercase;color:#00FFB2;margin-bottom:12px">Month ${i+1}</div>
+      <div style="font-family:Syne,sans-serif;font-weight:700;font-size:15px;margin-bottom:14px">${strategy[m].title}</div>
+      ${strategy[m].actions.map(a=>`<div style="display:flex;gap:8px;margin-bottom:8px;font-size:13px;color:#94A3B8"><span style="color:#00FFB2;flex-shrink:0">→</span>${a}</div>`).join('')}
+    </div>`).join('')}
+  </div>
+  <div style="background:#0F1622;border:1px solid rgba(0,255,178,.2);border-radius:14px;padding:28px">
+    <div style="font-family:Syne,sans-serif;font-weight:700;font-size:16px;margin-bottom:18px">⚡ Quick Wins — <span style="color:#00FFB2;font-size:13px;font-weight:600">Start Today</span></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+      ${strategy.quickWins.map(w=>`<div style="display:flex;gap:10px;font-size:13px;color:#94A3B8;align-items:flex-start"><span style="color:#00FFB2;font-size:15px;line-height:1.4;flex-shrink:0">✦</span>${w}</div>`).join('')}
+    </div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<div style="padding:36px 64px;background:#050810;border-top:1px solid #1A2840;text-align:center">
+  <p style="color:#334155;font-size:12px">Generated by MARKETAI · ${new Date().toLocaleDateString()} · Powered by Claude AI</p>
+</div>
+
+<script>window.onload=()=>setTimeout(()=>window.print(),600)<\/script>
+</body></html>`);
+  w.document.close();
+}
+</script>
+</body>
+</html>
